@@ -158,6 +158,11 @@ return [
         // Send the site's domain and app version with each check, so your server can log them.
         'send_site_info' => true,
 
+        // Where the "installer.licensed" middleware sends admins when the licence
+        // is revoked. Empty = the package's own activation page. In "none" mode
+        // set a route name (e.g. 'installer.index') or a path your app owns.
+        'revoked_redirect' => '',
+
         'storage' => storage_path('app/installer-license.json'),
 
         'timeout' => 15,

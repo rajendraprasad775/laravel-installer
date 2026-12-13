@@ -77,4 +77,13 @@ class InstallerFlowTest extends TestCase
         $this->get('/admin-area')->assertRedirect(route('installer.activate'));
         $this->get('/install/activate')->assertOk()->assertSee('License activation');
     }
+
+    public function test_revoked_redirect_config_overrides_the_activation_page(): void
+    {
+        touch(config('installer.lock_file'));
+        config(['installer.license.revoked_redirect' => '/admin/activate']);
+        $this->app['router']->get('/admin-area', fn () => 'admin')->middleware(['web', 'installer.licensed']);
+
+        $this->get('/admin-area')->assertRedirect('/admin/activate');
+    }
 }
