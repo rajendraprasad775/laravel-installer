@@ -1,0 +1,126 @@
+<?php
+
+return [
+    'title' => 'Install :app',
+    'not_installed' => 'This application is not installed yet.',
+    'already_installed' => 'This application is already installed.',
+    'step_of' => 'Step :current of :total',
+    'continue' => 'Continue',
+    'back' => 'Back',
+    'check_again' => 'Check again',
+    'help' => 'Stuck? See the documentation that came with your download.',
+
+    'steps' => [
+        'welcome' => 'Welcome',
+        'requirements' => 'Requirements',
+        'permissions' => 'Permissions',
+        'license' => 'License',
+        'environment' => 'Connect',
+        'database' => 'Database',
+        'admin' => 'Admin account',
+        'finish' => 'Done',
+    ],
+
+    'welcome' => [
+        'heading' => 'Welcome',
+        'intro' => 'This wizard sets up :app on your server in a few minutes. Have these ready:',
+        'need_code' => 'Your Envato purchase code',
+        'need_db' => 'Database details (name, user and password), or use SQLite',
+        'need_admin' => 'An email and password for your admin account',
+        'start' => 'Start',
+    ],
+
+    'requirements' => [
+        'heading' => 'Server requirements',
+        'intro' => 'Your hosting must have this PHP version and these extensions.',
+        'php' => 'PHP :required or newer',
+        'yours' => 'You have :version',
+        'fix' => 'Ask your host to enable the missing items, then check again.',
+    ],
+
+    'permissions' => [
+        'heading' => 'Folder permissions',
+        'intro' => 'These folders must be writable by the web server.',
+        'fix' => 'Set the red folders to 775 (for example: chmod -R 775 storage bootstrap/cache), then check again.',
+    ],
+
+    'license' => [
+        'heading' => 'Activate your license',
+        'intro' => 'Enter the purchase code from your Envato downloads page.',
+        'where' => 'Find it under Downloads → License certificate & purchase code.',
+        'field' => 'Purchase code',
+        'submit' => 'Verify',
+        'dev_mode' => 'Author test mode: only the code in your test-code file is accepted.',
+        'already' => 'License verified: :code',
+        'invalid_format' => 'That does not look like an Envato purchase code. It looks like xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx.',
+        'dev_code_mismatch' => 'Author test mode is on: only the code in your test-code file is accepted.',
+        'verified' => 'License verified.',
+        'verified_dev' => 'Test code accepted (author test mode).',
+        'not_found' => 'This purchase code was not found for this item. Check it and try again.',
+        'wrong_item' => 'That purchase code is for a different item.',
+        'not_configured' => 'License checking is not set up in this copy. Contact the seller.',
+        'network_failed' => 'Could not reach the license server: :message',
+        'server_failed' => 'The license server answered with an error (HTTP :status). Try again in a moment.',
+        'nothing_to_recheck' => 'Nothing to re-check.',
+        'required' => 'A valid license is required.',
+        'activate_heading' => 'License activation',
+        'activate_intro' => 'Your license needs to be activated again.',
+        'activate_ok' => 'Your license is active.',
+    ],
+
+    'environment' => [
+        'heading' => 'Connect your site',
+        'intro' => 'Your site address and where data is stored.',
+        'app_url' => 'Website address',
+        'app_url_hint' => 'Copy it from your browser bar.',
+        'driver' => 'Database',
+        'drivers' => ['mysql' => 'MySQL', 'mariadb' => 'MariaDB', 'pgsql' => 'PostgreSQL', 'sqlite' => 'SQLite (no server needed)'],
+        'host' => 'Host',
+        'port' => 'Port',
+        'database' => 'Database name',
+        'username' => 'Username',
+        'password' => 'Password',
+        'submit' => 'Save and connect',
+        'saved' => 'Settings saved and database connected.',
+        'connection_failed' => 'Could not connect to the database. :message',
+        'not_writable' => 'Cannot write .env. Make the site folder writable, or create an empty .env file that is writable.',
+        'template_missing' => 'The .env template (.env.example) is missing from the upload.',
+        'no_line_breaks' => 'Settings cannot contain line breaks.',
+    ],
+
+    'database' => [
+        'heading' => 'Set up the database',
+        'intro' => 'Creates the tables and starter data. This can take a minute; keep this page open.',
+        'submit' => 'Install database',
+        'running' => 'Installing…',
+        'done' => 'Database ready.',
+        'failed' => 'Database setup failed: :message',
+    ],
+
+    'admin' => [
+        'heading' => 'Create your admin account',
+        'intro' => 'This is the only login when you start. There is no default password.',
+        'name' => 'Your name',
+        'email' => 'Email',
+        'password' => 'Password',
+        'password_hint' => 'At least :min characters.',
+        'password_confirmation' => 'Confirm password',
+        'submit' => 'Create account',
+        'created' => 'Admin account created.',
+        'failed' => 'Could not create the account: :message',
+    ],
+
+    'finish' => [
+        'heading' => 'You’re all set!',
+        'intro' => ':app is installed. Sign in with the admin account you just created.',
+        'login' => 'Go to login',
+        'closed' => 'For security, the installer is now closed.',
+        'lock_failed' => 'Installed, but storage/app is not writable, so the installer could not lock itself. Make it writable.',
+    ],
+
+    'update' => [
+        'available' => 'Version :version is available',
+        'current' => 'You have :current.',
+        'download' => 'Download',
+    ],
+];
