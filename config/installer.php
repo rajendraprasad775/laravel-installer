@@ -21,7 +21,27 @@ return [
     'logo' => null,
     'accent_color' => '#7c3aed',
 
+    /*
+    | How the installer pages are rendered:
+    |   'blade'   — the package's own Blade views (default; good for plain apps).
+    |   'inertia' — return Inertia responses to YOUR React/Vue page component,
+    |               so an Inertia app keeps its own look. See "inertia" below.
+    |   'none'    — the package registers NO routes or views. Your app owns the
+    |               controller, routes and front end, and calls the package
+    |               services (InstallState, LicenseManager, EnvWriter, …) itself.
+    */
+    'ui' => 'blade',
+
+    // Only used when ui => 'inertia'.
+    'inertia' => [
+        // One page component that switches on the "current" prop…
+        'component' => 'Installer/Index',
+        // …or a per-step map, e.g. ['license' => 'Installer/License']. Overrides "component".
+        'components' => [],
+    ],
+
     // The installer lives at /{route_prefix}. Route names start with "{route_name}".
+    // Ignored when ui => 'none' (no routes are registered).
     'route_prefix' => 'install',
     'route_name' => 'installer.',
 

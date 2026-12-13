@@ -45,23 +45,32 @@ class InstallerServiceProvider extends ServiceProvider
 
     public function boot(Router $router): void
     {
-        $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
-        $this->loadViewsFrom(__DIR__.'/../resources/views', 'installer');
         $this->loadTranslationsFrom(__DIR__.'/../resources/lang', 'installer');
 
-        // Before sessions and cookies, so a site without .env can still load the installer.
-        // Registered on the HTTP kernel: it copies its groups onto the router when it is
-        // built, which can happen after this provider boots and would drop them otherwise.
-        $addToWeb = function (HttpKernel $kernel): void {
-            $kernel->prependMiddlewareToGroup('web', PrepareInstallEnvironment::class);
-            $kernel->appendMiddlewareToGroup('web', RedirectIfNotInstalled::class);
-        };
+        // In "none" mode the host app owns the routes, views and the redirect to the
+        // installer, and only uses the package's services. We still register the
+        // licence middleware, the Blade component, commands and publishes below.
+        $headless = config('installer.ui') === 'none';
 
-        if ($this->app->resolved(KernelContract::class)) {
-            $addToWeb($this->app->make(KernelContract::class));
-        } else {
-            $this->app->afterResolving(HttpKernel::class, $addToWeb);
+        if (! $headless) {
+            $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
+            $this->loadViewsFrom(__DIR__.'/../resources/views', 'installer');
+
+            // Before sessions and cookies, so a site without .env can still load the installer.
+            // Registered on the HTTP kernel: it copies its groups onto the router when it is
+            // built, which can happen after this provider boots and would drop them otherwise.
+            $addToWeb = function (HttpKernel $kernel): void {
+                $kernel->prependMiddlewareToGroup('web', PrepareInstallEnvironment::class);
+                $kernel->appendMiddlewareToGroup('web', RedirectIfNotInstalled::class);
+            };
+
+            if ($this->app->resolved(KernelContract::class)) {
+                $addToWeb($this->app->make(KernelContract::class));
+            } else {
+                $this->app->afterResolving(HttpKernel::class, $addToWeb);
+            }
         }
+
         $router->aliasMiddleware('installer.licensed', RequireLicense::class);
 
         // <x-installer::update-notice />

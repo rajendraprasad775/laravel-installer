@@ -38,6 +38,7 @@ The service provider is auto-discovered. Optional: `--tag=installer-views` and `
 | Key | What it does |
 |---|---|
 | `app_name`, `logo`, `accent_color` | Branding in the installer |
+| `ui` | `blade` (default), `inertia`, or `none` — see [UI modes](#ui-modes) |
 | `route_prefix` | Installer URL, default `/install` |
 | `redirect_after_install` | Where the Finish button goes, default `/login` |
 | `except` | Paths that still work before install, e.g. `up`, `build/*` |
@@ -50,6 +51,32 @@ The service provider is auto-discovered. Optional: `--tag=installer-views` and `
 | `updates.*` | Update JSON URL, current version, cache time |
 
 Set `license.enabled` to `false` for a free product, or `admin.enabled` to `false` if your seeders create the admin.
+
+## UI modes
+
+The engine (requirements, licence, `.env` writer, install state, update checker) is separate from how the pages look. Pick a front end with `installer.ui`:
+
+### `blade` (default)
+
+The package's own Blade views. Nothing to build — good for a plain Laravel app or a quick start.
+
+### `inertia` — your own React/Vue pages
+
+For Inertia apps that want the installer to match the rest of the UI. The controller returns `Inertia::render()` with the same step data as props, to a component you choose:
+
+```php
+'ui' => 'inertia',
+'inertia' => [
+    'component' => 'Installer/Index',          // one page that switches on the `current` prop
+    // 'components' => ['license' => 'Installer/License'],  // or a per-step map (overrides `component`)
+],
+```
+
+Each page receives: `current`, `currentIndex`, `steps`, `done`, `next`, `canContinue`, `appName`, `accentColor`, plus that step's own data (e.g. `phpVersion`, `extensions`, `folders`, `saved` licence). Your pages post back to the same `installer.*` routes. Requires `inertiajs/inertia-laravel` (listed under `suggest`).
+
+### `none` — engine only
+
+The package registers **no routes and no views**. Your app owns the controller, routes and front end, and calls the services directly: `InstallState`, `Requirements`, `EnvWriter`, `LicenseManager`, `UpdateChecker`, and a `CreatesAdmin`. The licence middleware alias (`installer.licensed`) and the artisan commands are still registered. Use this when you already have an installer and only want the reusable engine (licence check, re-check, updates) behind it.
 
 ### Custom admin creation
 

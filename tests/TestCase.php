@@ -2,6 +2,7 @@
 
 namespace RkLabs\Installer\Tests;
 
+use Inertia\ServiceProvider;
 use Orchestra\Testbench\TestCase as Orchestra;
 use RkLabs\Installer\InstallerServiceProvider;
 
@@ -29,7 +30,13 @@ abstract class TestCase extends Orchestra
 
     protected function getPackageProviders($app): array
     {
-        return [InstallerServiceProvider::class];
+        $providers = [InstallerServiceProvider::class];
+
+        if (class_exists(ServiceProvider::class)) {
+            $providers[] = ServiceProvider::class;
+        }
+
+        return $providers;
     }
 
     protected function defineEnvironment($app): void

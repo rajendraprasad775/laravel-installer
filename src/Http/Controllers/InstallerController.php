@@ -8,7 +8,7 @@ use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
-use Illuminate\View\View;
+use Inertia\ResponseFactory;
 use RkLabs\Installer\Contracts\CreatesAdmin;
 use RkLabs\Installer\Http\Middleware\InstallerOpen;
 use RkLabs\Installer\License\LicenseManager;
@@ -32,7 +32,7 @@ class InstallerController extends Controller
         protected LicenseManager $license,
     ) {}
 
-    public function index(): View|RedirectResponse
+    public function index()
     {
         // Welcome until the buyer has entered something (licence, or .env when there is no licence step).
         $firstInput = in_array('license', $this->state->steps(), true) ? 'license' : 'environment';
@@ -44,7 +44,7 @@ class InstallerController extends Controller
         return $this->toStep($this->state->furthestAllowed());
     }
 
-    public function requirements(): View|RedirectResponse
+    public function requirements()
     {
         return $this->guard('requirements') ?? $this->page('requirements', [
             'phpVersion' => PHP_VERSION,
@@ -54,14 +54,14 @@ class InstallerController extends Controller
         ]);
     }
 
-    public function permissions(): View|RedirectResponse
+    public function permissions()
     {
         return $this->guard('permissions') ?? $this->page('permissions', [
             'folders' => $this->requirements->permissions(),
         ]);
     }
 
-    public function license(): View|RedirectResponse
+    public function license()
     {
         return $this->guard('license') ?? $this->page('license', [
             'saved' => $this->license->store()->read(),
@@ -86,7 +86,7 @@ class InstallerController extends Controller
         return $this->toStep($this->state->furthestAllowed())->with('installer_success', $result['message']);
     }
 
-    public function environment(Request $request): View|RedirectResponse
+    public function environment(Request $request)
     {
         return $this->guard('environment') ?? $this->page('environment', [
             'drivers' => $this->drivers(),
@@ -141,7 +141,7 @@ class InstallerController extends Controller
         return $this->toStep($this->state->furthestAllowed())->with('installer_success', __('installer::installer.environment.saved'));
     }
 
-    public function database(): View|RedirectResponse
+    public function database()
     {
         return $this->guard('database') ?? $this->page('database', [
             'seeders' => (array) config('installer.seeders', []),
@@ -180,7 +180,7 @@ class InstallerController extends Controller
         return $this->completeIfReady(__('installer::installer.database.done'));
     }
 
-    public function admin(): View|RedirectResponse
+    public function admin()
     {
         return $this->guard('admin') ?? $this->page('admin', [
             'minLength' => (int) config('installer.admin.min_password_length', 8),
@@ -218,7 +218,7 @@ class InstallerController extends Controller
         return $this->completeIfReady(__('installer::installer.admin.created'));
     }
 
-    public function finish(Request $request): View|RedirectResponse
+    public function finish(Request $request)
     {
         if (! $this->state->isInstalled()) {
             if ($redirect = $this->guard('finish')) {
@@ -236,10 +236,11 @@ class InstallerController extends Controller
     /**
      * Re-activation page, open after install (e.g. when a re-check revoked the licence).
      */
-    public function activate(): View
+    public function activate()
     {
-        return view('installer::activate', [
+        return $this->render('activate', 'activate', [
             'appName' => (string) config('installer.app_name'),
+            'accentColor' => (string) config('installer.accent_color'),
             'saved' => $this->license->store()->read(),
             'verified' => $this->license->isVerified(),
         ]);
@@ -283,14 +284,32 @@ class InstallerController extends Controller
     }
 
     /**
+     * Render one installer step. In "blade" mode (the default) it returns the
+     * package's own view; in "inertia" mode it returns an Inertia response to
+     * the app's own page component, with the same data. ("none" mode registers
+     * no routes, so this is never reached.)
+     *
      * @param  array<string, mixed>  $data
      */
-    protected function page(string $step, array $data = []): View
+    protected function page(string $step, array $data = [])
+    {
+        return $this->render('steps.'.$step, $step, array_merge($this->stepData($step), $data));
+    }
+
+    /**
+     * The step-data contract: everything a front end (Blade or React) needs to
+     * draw the wizard chrome for a given step. Apps in "inertia" mode receive
+     * this (plus the step's own data) as Inertia props.
+     *
+     * @return array<string, mixed>
+     */
+    public function stepData(string $step): array
     {
         $steps = $this->state->steps();
 
-        return view('installer::steps.'.$step, array_merge([
+        return [
             'appName' => (string) config('installer.app_name'),
+            'accentColor' => (string) config('installer.accent_color'),
             'steps' => $steps,
             'current' => $step,
             'currentIndex' => (int) array_search($step, $steps, true),
@@ -301,7 +320,35 @@ class InstallerController extends Controller
             'next' => $steps[array_search($step, $steps, true) + 1] ?? null,
             'canContinue' => $this->state->isDone($step),
             'routeName' => (string) config('installer.route_name', 'installer.'),
-        ], $data));
+        ];
+    }
+
+    /**
+     * Render a view in the configured UI mode.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    protected function render(string $bladeView, string $step, array $data)
+    {
+        if (config('installer.ui', 'blade') === 'inertia') {
+            $component = $this->inertiaComponent($step);
+
+            return app(ResponseFactory::class)->render($component, $data);
+        }
+
+        return view('installer::'.$bladeView, $data);
+    }
+
+    /**
+     * Resolve the Inertia page component for a step. Set installer.inertia.component
+     * to one page that switches on the "current" prop, or installer.inertia.components
+     * to a per-step map.
+     */
+    protected function inertiaComponent(string $step): string
+    {
+        $map = (array) config('installer.inertia.components', []);
+
+        return (string) ($map[$step] ?? config('installer.inertia.component', 'Installer/Index'));
     }
 
     /**
